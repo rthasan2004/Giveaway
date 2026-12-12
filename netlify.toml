@@ -1,0 +1,5 @@
+[build]
+  publish = "."
+  # Skip the build (no credits used) unless the page itself changed.
+  # Content saved from the admin panel (config.json, comments.json, images) never triggers a deploy.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- index.html admin.html netlify.toml"

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Giveaway admin</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f5f7;--surface:#fff;--ink:#0f1a2b;--muted:#5a6678;--line:#dde1e7;--accent:#1d4ed8;--accent-ink:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0f18;--surface:#121a28;--ink:#eef2f8;--muted:#98a4b6;--line:#243044;--accent:#6ea0ff;--accent-ink:#06142e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}
+.muted{color:var(--muted);font-size:14px;margin:0 0 18px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 4px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
+small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+input[type=text],input[type=password],input[type=date],input[type=number],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+textarea{min-height:90px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border-radius:10px;padding:12px 18px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button.main{background:var(--accent);color:var(--accent-ink);border:0;flex:1}
+img.pv{display:block;max-width:180px;max-height:140px;margin-top:8px;border-radius:8px;border:1px solid var(--line)}
+#msg{margin-top:12px;font-weight:600}
+.ok{color:#15803d}.bad{color:#b42318}
+</style>
+</head>
+<body>
+<main id="lock">
+<h1>Giveaway admin</h1>
+<section>
+  <h2 id="lt"></h2>
+  <p class="muted" id="ls" style="margin:0"></p>
+  <label for="pw">Password</label>
+  <input type="password" id="pw" autocomplete="current-password">
+  <div id="pw2box" hidden><label for="pw2">Repeat password</label><input type="password" id="pw2" autocomplete="new-password"></div>
+  <div class="row"><button type="button" class="main" id="pwgo">Continue</button></div>
+  <p id="pwmsg" class="bad" role="alert"></p>
+</section>
+</main>
+<main id="app" hidden>
+<h1>Giveaway admin</h1>
+<p class="muted">Edit the page text and images, then publish. Changes go live on your site in about 30 seconds.</p>
+
+<section>
+  <h2>GitHub connection</h2>
+  <p class="muted" style="margin:0">Your content is saved here. Fill in once.</p>
+  <label for="gh_owner">GitHub username</label><input type="text" id="gh_owner" autocomplete="off">
+  <label for="gh_repo">Repository name</label><input type="text" id="gh_repo" value="giveaway" autocomplete="off">
+  <label for="gh_branch">Branch</label><input type="text" id="gh_branch" value="main" autocomplete="off">
+  <label for="gh_token">GitHub token<small>GitHub &rarr; Settings &rarr; Developer settings &rarr; Fine-grained tokens. Only this repository, Contents: Read and write.</small></label>
+  <input type="password" id="gh_token" autocomplete="off">
+  <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="gh_remember"> Remember on this device</label>
+</section>
+
+<section>
+  <h2>Netlify connection (comments only)</h2>
+  <p class="muted" style="margin:0">Needed only to read new comments. Reading does not use deploy credits.</p>
+  <label for="nl_token">Netlify access token<small>Netlify &rarr; profile &rarr; User settings &rarr; Applications &rarr; Personal access tokens.</small></label>
+  <input type="password" id="nl_token" autocomplete="off">
+  <label for="nl_site">Netlify Site ID<small>Your site &rarr; Site configuration &rarr; Site ID.</small></label>
+  <input type="text" id="nl_site" autocomplete="off">
+</section>
+
+<section id="fields"></section>
+
+<section id="cm">
+  <h2>Comments</h2>
+  <p class="muted" style="margin:0">Visitors send comments from the page. Tick the ones you want to show. A comment cannot be edited, only shown or hidden.</p>
+  <div class="row">
+    <button type="button" id="cm_load">Load comments</button>
+    <button type="button" class="main" id="cm_save">Save selected comments</button>
+  </div>
+  <div id="cm_list"></div>
+  <p id="cm_msg" style="font-weight:600"></p>
+</section>
+
+<div class="row">
+  <button type="button" id="load">Load current content</button>
+  <button type="button" class="main" id="save">Save and publish</button>
+</div>
+<p id="msg" role="status"></p>
+</main>
+
+<script>
+var FIELDS=[
+ ["company","Company name","text"],
+ ["headline","Main headline","text"],
+ ["intro","Intro text","area"],
+ ["prizeChip","Prize tag (e.g. 1 winner)","text"],
+ ["drawDate","Draw date","date"],
+ ["minAge","Minimum age","number"],
+ ["heroImage","Top background image","image"],
+ ["deviceTitle","Question 1: title","text"],
+ ["deviceText","Question 1: helper text","text"],
+ ["deviceOptions","Question 1: options","lines"],
+ ["ageTitle","Question 2: title","text"],
+ ["ageText","Question 2: helper text","text"],
+ ["ageOptions","Question 2: options","lines","The first option is treated as not eligible."],
+ ["underageMessage","Message for the not-eligible option","text"],
+ ["step2Title","Details form: title","text"],
+ ["step2Text","Details form: helper text","text"],
+ ["submitLabel","Submit button label","text"],
+ ["thankYouTitle","Thank-you title","text"],
+ ["thankYouMessage","Thank-you message","area","Use {date} for the draw date."],
+ ["thankYouImage","Thank-you page image","image"],
+ ["rules","Rules","lines","Use {date} and {company} if needed."],
+ ["privacy","Data and privacy note","area"],
+ ["disclaimer","Footer disclaimer","area"],
+ ["adCode","Ad code (from Adsterra)","area","Paste the banner code here. Leave empty for no ads."],
+ ["adHeight","Ad box height in pixels (e.g. 260)","number"],
+ ["socialBarCode","Social Bar code (from Adsterra)","area","Paste the full script code. Leave empty for none."],
+ ["popunderCode","Popunder code (from Adsterra)","area","Paste the full script code. Leave empty for none."],
+ ["smartLink","Smartlink URL (from Adsterra)","text","Shown as a link labelled Sponsored. Leave empty for none."],
+ ["smartLinkText","Smartlink text","text"],
+ ["commentsTitle","Comments section title","text"],
+ ["commentsIntro","Comments section intro","text"]
+];
+var $=function(i){return document.getElementById(i)};
+var files={};
+function msg(t,c){var m=$("msg");m.textContent=t;m.className=c||""}
+
+/* build the form */
+FIELDS.forEach(function(f){
+  var k=f[0],box=$("fields"),l=document.createElement("label");
+  l.htmlFor="f_"+k;l.textContent=f[1];
+  if(f[3]){var s=document.createElement("small");s.textContent=f[3];l.appendChild(s)}
+  box.appendChild(l);
+  var el;
+  if(f[2]==="area"||f[2]==="lines"){el=document.createElement("textarea")}
+  else if(f[2]==="image"){
+    el=document.createElement("input");el.type="file";el.accept="image/*";
+    var pv=document.createElement("img");pv.className="pv";pv.id="pv_"+k;pv.alt="";pv.hidden=true;
+    el.onchange=function(){var fl=el.files[0];if(!fl)return;files[k]=fl;pv.src=URL.createObjectURL(fl);pv.hidden=false};
+    el.id="f_"+k;box.appendChild(el);box.appendChild(pv);var h=document.createElement("input");h.type="hidden";h.id="cur_"+k;box.appendChild(h);return
+  }else{el=document.createElement("input");el.type=f[2]}
+  el.id="f_"+k;box.appendChild(el);
+});
+
+function fill(c){
+  FIELDS.forEach(function(f){
+    var k=f[0],v=c[k];if(v==null)return;
+    if(f[2]==="image"){$("cur_"+k).value=v;if(v){var p=$("pv_"+k);p.src=v;p.hidden=false}}
+    else $("f_"+k).value=Array.isArray(v)?v.join("\n"):v;
+  });
+}
+function collect(){
+  var c={};
+  FIELDS.forEach(function(f){
+    var k=f[0];
+    if(f[2]==="image"){c[k]=$("cur_"+k).value}
+    else if(f[2]==="lines"){c[k]=$("f_"+k).value.split("\n").map(function(s){return s.trim()}).filter(Boolean)}
+    else if(f[2]==="number"){c[k]=parseInt($("f_"+k).value,10)||(k==="adHeight"?260:18)}
+    else c[k]=$("f_"+k).value;
+  });
+  return c;
+}
+
+/* remember settings */
+try{["gh_owner","gh_repo","gh_branch","nl_site"].forEach(function(i){var v=localStorage.getItem(i);if(v)$(i).value=v});
+["gh_token","nl_token"].forEach(function(i){var v=localStorage.getItem(i);if(v){$(i).value=v;$("gh_remember").checked=true}})}catch(e){}
+
+/* load: defaults from index.html, overridden by config.json */
+$("load").onclick=async function(){
+  msg("Loading...");
+  try{
+    var base={};
+    var h=await fetch("index.html",{cache:"no-store"});
+    if(h.ok){
+      var tx=await h.text(),a=tx.indexOf("var DEFAULTS="),b=tx.indexOf("\n/* ====",a);
+      if(a>-1&&b>-1){base=new Function(tx.slice(a,b).replace("var DEFAULTS=","return ").replace(/;\s*$/,""))()}
+    }
+    try{var g=$("gh_token").value.trim()?await ghGet("config.json"):null;if(g)base=Object.assign(base,JSON.parse(g.text))}catch(e){}
+    fill(base);msg("Loaded.","ok");
+  }catch(e){msg("Could not load. Open this page from your live site, not from a local file.","bad")}
+};
+
+/* GitHub helpers */
+var Q={};
+function ghc(){return {o:$("gh_owner").value.trim(),r:$("gh_repo").value.trim(),b:$("gh_branch").value.trim()||"main",t:$("gh_token").value.trim()}}
+function ghH(){return {"Authorization":"Bearer "+ghc().t,"Accept":"application/vnd.github+json"}}
+function ghUrl(p){var c=ghc();return "https://api.github.com/repos/"+c.o+"/"+c.r+"/contents/"+p}
+async function ghGet(p){
+  var r=await fetch(ghUrl(p)+"?ref="+encodeURIComponent(ghc().b)+"&t="+Date.now(),{headers:ghH()});
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error("GitHub said "+r.status+". Check the username, repository and token.");
+  var j=await r.json(),t="";
+  try{t=decodeURIComponent(escape(atob(j.content.replace(/\n/g,""))))}catch(e){}
+  return {sha:j.sha,text:t};
+}
+function b64(str){return btoa(unescape(encodeURIComponent(str)))}
+function readB64(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result.split(",")[1])};r.onerror=rej;r.readAsDataURL(file)})}
+function put(path,b64content){Q[path]=b64content}
+function ready(needNl){
+  if(!$("gh_owner").value.trim()||!$("gh_repo").value.trim()||!$("gh_token").value.trim()){msg("Fill in the GitHub connection at the top first.","bad");return false}
+  if(needNl&&(!$("nl_token").value.trim()||!$("nl_site").value.trim())){msg("Fill in the Netlify connection first.","bad");return false}
+  try{["gh_owner","gh_repo","gh_branch","nl_site"].forEach(function(i){localStorage.setItem(i,$(i).value)});
+  ["gh_token","nl_token"].forEach(function(i){if($("gh_remember").checked)localStorage.setItem(i,$(i).value);else localStorage.removeItem(i)})}catch(e){}
+  return true;
+}
+async function flush(){
+  var c=ghc();
+  for(var k in Q){
+    var ex=await ghGet(k);
+    var r=await fetch(ghUrl(k),{method:"PUT",headers:ghH(),body:JSON.stringify({message:"Update "+k,content:Q[k],branch:c.b,sha:ex?ex.sha:undefined})});
+    if(!r.ok)throw new Error("Save failed ("+r.status+"). The token needs Contents: Read and write on this repository.");
+  }
+  Q={};
+}
+
+$("save").onclick=async function(){
+  if(!ready(false))return;
+  msg("Publishing...");
+  try{
+    for(var k in files){
+      var ext=(files[k].name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+      var path="images/"+k+"-"+Date.now()+"."+ext;
+      put(path,await readB64(files[k]));
+      $("cur_"+k).value=path;
+    }
+    files={};
+    put("config.json",b64(JSON.stringify(collect(),null,2)));
+    await flush();
+    msg("Saved. The page shows the change within about 5 minutes.","ok");
+  }catch(e){msg(e.message||"Something went wrong.","bad")}
+};
+</script>
+<script>
+(function(){
+  var subs=[],approved=[];
+  var $=function(i){return document.getElementById(i)};
+  async function nl(path){
+    var r=await fetch("https://api.netlify.com/api/v1"+path,{headers:{"Authorization":"Bearer "+$("nl_token").value.trim()}});
+    if(!r.ok)throw new Error("Netlify said "+r.status+". Check the token and the Site ID.");
+    return r.json();
+  }
+  function m(t,c){var e=$("cm_msg");e.textContent=t;e.className=c||""}
+  function render(){
+    var box=$("cm_list");box.innerHTML="";
+    var ids=approved.map(function(a){return a.id});
+    subs.forEach(function(s,i){
+      if(s.data&&s.data["bot-field"])return;
+      var l=document.createElement("label");l.style.cssText="display:flex;gap:10px;align-items:flex-start;font-weight:400;border-top:1px solid var(--line);padding:12px 0;margin:0";
+      var c=document.createElement("input");c.type="checkbox";c.id="cm_c"+i;c.style.cssText="margin-top:5px;flex:none";c.checked=ids.indexOf(s.id)>-1;
+      var d=document.createElement("div");
+      var n=document.createElement("b");n.textContent=((s.data&&s.data.name)||"Anonymous")+" ";
+      var t=document.createElement("small");t.style.display="inline";t.textContent=new Date(s.created_at).toLocaleString();
+      var p=document.createElement("div");p.style.whiteSpace="pre-wrap";p.textContent=(s.data&&s.data.comment)||"";
+      d.appendChild(n);d.appendChild(t);d.appendChild(p);l.appendChild(c);l.appendChild(d);box.appendChild(l);
+    });
+    if(!box.children.length)box.textContent="No comments received yet.";
+  }
+  $("cm_load").onclick=async function(){
+    if(!ready(true))return;
+    m("Loading...");
+    try{
+      var forms=await nl("/sites/"+encodeURIComponent($("nl_site").value.trim())+"/forms");
+      var f=forms.filter(function(x){return x.name==="comments"})[0];
+      if(!f){m("No comments form found yet. Post one test comment on your site, then try again.","bad");return}
+      subs=await nl("/forms/"+f.id+"/submissions?per_page=100");
+      try{var g=await ghGet("comments.json");approved=g?JSON.parse(g.text):[]}catch(e){approved=[]}
+      render();m("Loaded "+subs.length+" comment(s).","ok");
+    }catch(e){m(e.message||"Could not load comments.","bad")}
+  };
+  $("cm_save").onclick=async function(){
+    if(!ready(true))return;
+    m("Publishing...");
+    try{
+      var ids=subs.map(function(s){return s.id});
+      var keep=approved.filter(function(a){return ids.indexOf(a.id)<0});
+      subs.forEach(function(s,i){
+        var c=$("cm_c"+i);
+        if(c&&c.checked)keep.push({id:s.id,name:((s.data.name||"").trim())||"Anonymous",text:(s.data.comment||"").trim(),date:s.created_at});
+      });
+      keep.sort(function(a,b){return new Date(b.date)-new Date(a.date)});
+      put("comments.json",b64(JSON.stringify(keep,null,2)));
+      await flush();
+      approved=keep;m("Saved. The page shows the change within about 5 minutes.","ok");
+    }catch(e){m(e.message||"Something went wrong.","bad")}
+  };
+})();
+</script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var KEY="admin_pw_hash",stored=null;
+  try{stored=localStorage.getItem(KEY)}catch(e){}
+  var first=!stored;
+  async function sha(t){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("giveaway-admin:"+t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+  $("lt").textContent=first?"Create your password":"Enter your password";
+  $("ls").textContent=first?"Choose a password for this admin page (at least 6 characters). You will use it each time you open this page.":"";
+  $("pw2box").hidden=!first;
+  function unlock(){$("lock").hidden=true;$("app").hidden=false}
+  $("pwgo").onclick=async function(){
+    var p=$("pw").value,m=$("pwmsg");m.textContent="";
+    try{
+      if(first){
+        if(p.length<6){m.textContent="Use at least 6 characters.";return}
+        if(p!==$("pw2").value){m.textContent="The two passwords do not match.";return}
+        localStorage.setItem(KEY,await sha(p));unlock();
+      }else{
+        if(await sha(p)===stored){unlock()}else{m.textContent="Wrong password."}
+      }
+    }catch(e){m.textContent="This browser blocked saving the password. Turn off private mode and try again."}
+  };
+  ["pw","pw2"].forEach(function(i){$(i).addEventListener("keydown",function(e){if(e.key==="Enter")$("pwgo").click()})});
+})();
+</script>
+</body>
+</html>
