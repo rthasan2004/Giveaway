@@ -41,7 +41,7 @@
   "privacy": "Your name and phone number are used only to contact the winner and are deleted after the draw. We do not sell your data to third parties.",
   "disclaimer": "This giveaway is run by {company}. It is not sponsored or endorsed by Apple, Google or Meta.",
   "adCode": "<script>\n  atOptions = {\n    'key' : '900394781547f07b159bc9295427f158',\n    'format' : 'iframe',\n    'height' : 90,\n    'width' : 728,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bauval.org/22/900394781547f07b159bc9295427f158\"></script>",
-  "adHeight": 260,
+  "adHeight": 50,
   "socialBarCode": "<script data-cfasync=\"false\" src=\"https://bauval.org/14/94e1c3b00a7cae56e22d4ea3df6428cc\"></script>",
   "popunderCode": "<script data-cfasync=\"false\" src=\"https://abscloud.org/1/08958d1135f537b096943e5540659127\"></script>",
   "smartLink": "https://araplhn.org/4/6e2c49394a0dc2ef81ab8902b4b69178",
