@@ -1,0 +1,51 @@
+{
+  "company": "Your Company Name",
+  "headline": "Win an iPhone 17 Pro Max",
+  "intro": "Answer a few quick questions to enter our prize draw. One winner will be selected at random.",
+  "prizeChip": "1 winner",
+  "drawDate": "2027-01-31",
+  "minAge": 18,
+  "heroImage": "images/heroImage-1797085012618.jpg",
+  "deviceTitle": "What device will you use?",
+  "deviceText": "Choose the one you use most.",
+  "deviceOptions": [
+    "Android",
+    "iPhone",
+    "Laptop",
+    "Other"
+  ],
+  "ageTitle": "What is your age?",
+  "ageText": "You must be 18 or older to enter.",
+  "ageOptions": [
+    "Under 18",
+    "18–25",
+    "26–40",
+    "41–70",
+    "Over 70"
+  ],
+  "underageMessage": "Sorry, you must be at least 18 years old to enter.",
+  "step2Title": "Your details",
+  "step2Text": "We will use these details only to contact the winner.",
+  "submitLabel": "Submit entry",
+  "thankYouTitle": "Thank you!",
+  "thankYouMessage": "We have received your entry. The winner will be drawn on {date} and contacted by phone. Good luck!",
+  "thankYouImage": "iphone-thanks.jpg",
+  "rules": [
+    "Open to residents aged 18 or over.",
+    "One entry per phone number.",
+    "The winner will be selected at random from all valid entries on {date}.",
+    "If the winner does not respond within 7 days, another winner may be selected.",
+    "No purchase or payment is required to enter or to receive the prize.",
+    "{company} may update these rules if required."
+  ],
+  "privacy": "Your name and phone number are used only to contact the winner and are deleted after the draw. We do not sell your data to third parties.",
+  "disclaimer": "This giveaway is run by {company}. It is not sponsored or endorsed by Apple, Google or Meta.",
+  "adCode": "",
+  "adHeight": 260,
+  "socialBarCode": "",
+  "popunderCode": "",
+  "smartLink": "",
+  "smartLinkText": "View sponsored offer",
+  "commentsTitle": "Comments from participants",
+  "commentsIntro": "Share your thoughts about this giveaway. Comments appear after review."
+}
