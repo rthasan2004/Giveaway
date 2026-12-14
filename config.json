@@ -5,7 +5,7 @@
   "prizeChip": "Win iphone ",
   "drawDate": "2027-01-31",
   "minAge": 18,
-  "heroImage": "images/heroImage-1797085012618.jpg",
+  "heroImage": "images/heroImage-1797266707838.png",
   "deviceTitle": "What device will you use?",
   "deviceText": "Choose the one you use most.",
   "deviceOptions": [
@@ -29,7 +29,7 @@
   "submitLabel": "Submit",
   "thankYouTitle": "Win Iphone 18 Pro Max ",
   "thankYouMessage": "Congratulations You have won the iPhone 18 Pro Max.🤩Click the button above to claim the gift🥳",
-  "thankYouImage": "iphone-thanks.jpg",
+  "thankYouImage": "images/thankYouImage-1797266707653.png",
   "rules": [
     "Open to residents aged 18 or over.",
     "One entry per phone number.",
