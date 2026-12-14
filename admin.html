@@ -116,11 +116,14 @@ var FIELDS=[
  ["popunderCode","Popunder code (from Adsterra)","area","Paste the full script code. Leave empty for none."],
  ["smartLink","Smartlink URL (from Adsterra)","text","Shown as a link labelled Sponsored. Leave empty for none."],
  ["smartLinkText","Smartlink text","text"],
+ ["smartLinkPrefix","Label before the smartlink text (e.g. Sponsored:)","text","Leave empty for no label."],
+ ["smartLinkColor","Smartlink button colour","color"],
  ["commentsTitle","Comments section title","text"],
  ["commentsIntro","Comments section intro","text"]
 ];
 var $=function(i){return document.getElementById(i)};
-var files={};
+var files={},loadedOnce=false;
+function rawBase(){return "https://raw.githubusercontent.com/"+$("gh_owner").value.trim()+"/"+$("gh_repo").value.trim()+"/"+($("gh_branch").value.trim()||"main")+"/"}
 function msg(t,c){var m=$("msg");m.textContent=t;m.className=c||""}
 
 /* build the form */
@@ -143,7 +146,7 @@ FIELDS.forEach(function(f){
 function fill(c){
   FIELDS.forEach(function(f){
     var k=f[0],v=c[k];if(v==null)return;
-    if(f[2]==="image"){$("cur_"+k).value=v;if(v){var p=$("pv_"+k);p.src=v;p.hidden=false}}
+    if(f[2]==="image"){$("cur_"+k).value=v;if(v){var p=$("pv_"+k);p.src=/^(https?:)?\/\//.test(v)?v:rawBase()+v;p.hidden=false}}
     else $("f_"+k).value=Array.isArray(v)?v.join("\n"):v;
   });
 }
@@ -174,7 +177,7 @@ $("load").onclick=async function(){
       if(a>-1&&b>-1){base=new Function(tx.slice(a,b).replace("var DEFAULTS=","return ").replace(/;\s*$/,""))()}
     }
     try{var g=$("gh_token").value.trim()?await ghGet("config.json"):null;if(g)base=Object.assign(base,JSON.parse(g.text))}catch(e){}
-    fill(base);msg("Loaded.","ok");
+    fill(base);loadedOnce=true;msg("Loaded. Now make your changes and press Save and publish.","ok");
   }catch(e){msg("Could not load. Open this page from your live site, not from a local file.","bad")}
 };
 
@@ -212,6 +215,7 @@ async function flush(){
 }
 
 $("save").onclick=async function(){
+  if(!loadedOnce){msg("Press \"Load current content\" first, then make your changes.","bad");return}
   if(!ready(false))return;
   msg("Publishing...");
   try{

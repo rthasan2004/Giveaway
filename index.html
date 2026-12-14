@@ -48,7 +48,7 @@ button.main{width:100%;margin-top:22px;font:inherit;font-weight:700;font-size:16
 .ty-img.hide{display:none}
 #adbox{margin-top:22px}
 #adbox iframe{width:100%;border:0;display:block}
-.sl{display:block;text-align:center;margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:600;text-decoration:none}
+.sl{display:block;text-align:center;margin-top:12px;padding:15px;border-radius:12px;background:#1d4ed8;color:#fff;font-weight:700;font-size:16px;text-decoration:none}
 .sl.hide{display:none}
 .cm{margin-top:22px}
 .cm h2{font-size:20px}
@@ -84,6 +84,8 @@ var DEFAULTS={
   popunderCode:"",                     /* paste your Adsterra Popunder code */
   smartLink:"",                        /* paste your Adsterra Smartlink URL (https://...) */
   smartLinkText:"View sponsored offer",
+  smartLinkPrefix:"Sponsored:",      /* shown before the button text; leave "" for none */
+  smartLinkColor:"#1d4ed8",          /* button colour */
   commentsTitle:"Comments from participants",
   commentsIntro:"Share your thoughts about this giveaway. Comments appear after review.",
   drawDate:"2027-01-31",            /* YYYY-MM-DD */
@@ -183,8 +185,9 @@ var DEFAULTS={
 <script>
 (function(){
   var CONFIG=DEFAULTS;
+  function bust(){return DEFAULTS.dataBase?"?v="+Math.floor(Date.now()/60000):""}
   var $=function(i){return document.getElementById(i)};
-  fetch((DEFAULTS.dataBase||"")+"config.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}).then(function(o){CONFIG=Object.assign({},DEFAULTS,o);init()});
+  fetch((DEFAULTS.dataBase||"")+"config.json"+bust(),{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}).then(function(o){CONFIG=Object.assign({},DEFAULTS,o);init()});
   function init(){
   var d=new Date(CONFIG.drawDate+"T00:00:00");
   var dateStr=isNaN(d)?CONFIG.drawDate:d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
@@ -199,9 +202,9 @@ var DEFAULTS={
   $("b3").textContent=CONFIG.submitLabel;
   $("ty").textContent=CONFIG.thankYouTitle; $("tm").textContent=f(CONFIG.thankYouMessage);
   $("pv").textContent=CONFIG.privacy; $("ft").textContent=f(CONFIG.disclaimer);
-  if(CONFIG.adCode&&CONFIG.adCode.trim()){var fr=document.createElement("iframe");fr.title="Advertisement";fr.height=CONFIG.adHeight||260;fr.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox");fr.srcdoc='<body style="margin:0;display:flex;justify-content:center">'+CONFIG.adCode;$("adbox").appendChild(fr)}
+  if(CONFIG.adCode&&CONFIG.adCode.trim()){window.AD_CODE=CONFIG.adCode;var fr=document.createElement("iframe");fr.title="Advertisement";fr.height=CONFIG.adHeight||260;fr.src="banner.html";$("adbox").appendChild(fr)}
   $("cmt").textContent=CONFIG.commentsTitle;$("cmi").textContent=CONFIG.commentsIntro;
-  fetch((DEFAULTS.dataBase||"")+"comments.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(list){
+  fetch((DEFAULTS.dataBase||"")+"comments.json"+bust(),{cache:"no-store"}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(list){
     var box=$("cml");
     if(!Array.isArray(list)||!list.length){var e0=document.createElement("p");e0.className="sub";e0.textContent="No comments yet.";box.appendChild(e0);return}
     list.forEach(function(c){var d=document.createElement("div");d.className="cmi";var b=document.createElement("b");b.textContent=c.name||"Anonymous";var t=document.createElement("time");var dt=new Date(c.date);t.textContent=isNaN(dt)?"":dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});var p=document.createElement("p");p.textContent=c.text||"";d.appendChild(b);d.appendChild(t);d.appendChild(p);box.appendChild(d)});
@@ -212,12 +215,12 @@ var DEFAULTS={
     var b=new URLSearchParams({"form-name":"comments",name:n,comment:t});
     $("cb").disabled=true;
     fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:b.toString()}).then(function(r){
-      if(!r.ok)throw 0;$("cc").value="";e.className="ok";e.textContent="Thank you! Your comment will appear after review.";
-    }).catch(function(){e.textContent="Could not send your comment. Please try again."}).then(function(){$("cb").disabled=false});
+      if(!r.ok)throw r.status;$("cc").value="";e.className="ok";e.textContent="Thank you! Your comment will appear after review.";
+    }).catch(function(x){e.textContent="Could not send your comment"+(x?" (code "+x+")":"")+". Please try again."}).then(function(){$("cb").disabled=false});
   };
   function inject(c){if(c&&c.trim()){var rg=document.createRange();document.body.appendChild(rg.createContextualFragment(c))}}
   inject(CONFIG.socialBarCode);inject(CONFIG.popunderCode);
-  if(CONFIG.smartLink&&/^https?:\/\//.test(CONFIG.smartLink)){var sa=$("sl");sa.href=CONFIG.smartLink;sa.textContent="Sponsored: "+CONFIG.smartLinkText;sa.classList.remove("hide")}
+  if(CONFIG.smartLink&&/^https?:\/\//.test(CONFIG.smartLink)){var sa=$("sl");sa.href=CONFIG.smartLink;sa.textContent=(CONFIG.smartLinkPrefix?CONFIG.smartLinkPrefix+" ":"")+CONFIG.smartLinkText;if(CONFIG.smartLinkColor)sa.style.background=CONFIG.smartLinkColor;sa.classList.remove("hide")}
   function asset(s){return !s||/^(https?:)?\/\//.test(s)||!DEFAULTS.dataBase?s:DEFAULTS.dataBase+s}
   function load(src,cb){if(!src)return;var i=new Image();i.onload=function(){cb(src)};i.src=src}
   load(asset(CONFIG.heroImage),function(s){var h=document.querySelector(".hero");h.style.setProperty("--hero-img",'url("'+s+'")');h.classList.add("has-img")});
